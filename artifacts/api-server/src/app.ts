@@ -32,13 +32,11 @@ app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use(cors());
 
 app.use(
-  clerkMiddleware({
-    proxyUrl: (req) => {
-      if (process.env.NODE_ENV !== "production") return undefined;
-      const protocol = req.headers["x-forwarded-proto"] || "https";
-      const host = getClerkProxyHost(req) || "";
-      return `${protocol}://${host}${CLERK_PROXY_PATH}`;
-    },
+  clerkMiddleware((req) => {
+    if (process.env.NODE_ENV !== "production") return {};
+    const protocol = req.headers["x-forwarded-proto"] || "https";
+    const host = getClerkProxyHost(req) || "";
+    return { proxyUrl: `${protocol}://${host}${CLERK_PROXY_PATH}` };
   }),
 );
 
