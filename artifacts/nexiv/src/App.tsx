@@ -1,11 +1,13 @@
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClerkProvider, useAuth, useUser, useClerk } from "@clerk/react";
+import { ClerkProvider, useAuth, useUser } from "@clerk/react";
 import { Toaster } from "sonner";
+import { useEffect } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AiAssistant } from "@/components/ai-assistant";
 import { Search, Bell, Plus, Loader2 } from "lucide-react";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/dashboard";
 import NegociosPage from "@/pages/negocios";
@@ -22,6 +24,21 @@ import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function ClerkTokenWirer() {
+  const { getToken, isSignedIn } = useAuth();
+  useEffect(() => {
+    if (isSignedIn) {
+      setAuthTokenGetter(() => getToken());
+    } else {
+      setAuthTokenGetter(null);
+    }
+    return () => {
+      setAuthTokenGetter(null);
+    };
+  }, [isSignedIn, getToken]);
+  return null;
+}
 
 function TopBar() {
   const { user } = useUser();
@@ -125,6 +142,7 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <WouterRouter base={basePath}>
+          <ClerkTokenWirer />
           <AppRoutes />
         </WouterRouter>
         <Toaster position="top-right" richColors />
