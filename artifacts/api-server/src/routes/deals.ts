@@ -4,7 +4,6 @@ import { db } from "@workspace/db";
 import { dealsTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
 import {
-  GetDealsParams,
   CreateDealBody,
   UpdateDealBody,
   DeleteDealParams,
