@@ -19,6 +19,8 @@ export interface Property {
   area: number;
   /** @nullable */
   ownerId?: string | null;
+  /** @nullable */
+  ownerName?: string | null;
   status: string;
   visibility: string;
   /** @nullable */

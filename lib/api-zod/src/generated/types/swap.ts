@@ -15,5 +15,9 @@ export interface Swap {
   city: string;
   accepts: string;
   description: string;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
 }

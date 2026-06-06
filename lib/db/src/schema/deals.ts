@@ -1,6 +1,8 @@
 import { pgTable, text, integer, numeric, timestamp, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { clientsTable } from "./clients";
+import { propertiesTable } from "./properties";
 
 export const dealsTable = pgTable("deals", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -13,6 +15,8 @@ export const dealsTable = pgTable("deals", {
   tag: text("tag"),
   notes: text("notes"),
   position: integer("position").notNull().default(0),
+  clientId: uuid("client_id").references(() => clientsTable.id, { onDelete: "set null" }),
+  propertyId: uuid("property_id").references(() => propertiesTable.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

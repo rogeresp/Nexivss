@@ -9,6 +9,11 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface ConflictError {
+  error: string;
+  count?: number;
+}
+
 export interface Deal {
   id: string;
   userId: string;
@@ -22,6 +27,14 @@ export interface Deal {
   /** @nullable */
   notes?: string | null;
   position: number;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -35,6 +48,8 @@ export interface DealInput {
   tag?: string;
   notes?: string;
   position?: number;
+  clientId?: string;
+  propertyId?: string;
 }
 
 export interface DealPatch {
@@ -48,6 +63,10 @@ export interface DealPatch {
   /** @nullable */
   notes?: string | null;
   position?: number;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
 }
 
 export interface Client {
@@ -140,6 +159,8 @@ export interface Property {
   area: number;
   /** @nullable */
   ownerId?: string | null;
+  /** @nullable */
+  ownerName?: string | null;
   status: string;
   visibility: string;
   /** @nullable */
@@ -190,6 +211,10 @@ export interface Swap {
   city: string;
   accepts: string;
   description: string;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
 }
 
@@ -200,6 +225,7 @@ export interface SwapInput {
   city: string;
   accepts: string;
   description: string;
+  propertyId?: string;
 }
 
 export interface SwapPatch {
@@ -209,6 +235,8 @@ export interface SwapPatch {
   city?: string;
   accepts?: string;
   description?: string;
+  /** @nullable */
+  propertyId?: string | null;
 }
 
 export interface Opportunity {
@@ -220,6 +248,14 @@ export interface Opportunity {
   potential: number;
   parties: string[];
   summary: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
 }
 
@@ -230,5 +266,7 @@ export interface OpportunityInput {
   potential: number;
   parties: string[];
   summary: string;
+  clientId?: string;
+  propertyId?: string;
 }
 

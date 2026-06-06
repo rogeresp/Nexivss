@@ -1,12 +1,15 @@
 import { Router } from "express";
 import { requireAuth } from "@clerk/express";
 import { db } from "@workspace/db";
-import { swapsTable } from "@workspace/db/schema";
+import { swapsTable, propertiesTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
 
 const router = Router();
 
-function rowToApi(row: typeof swapsTable.$inferSelect) {
+type SwapRow = typeof swapsTable.$inferSelect;
+type PropertyRow = typeof propertiesTable.$inferSelect;
+
+function rowToApi(row: SwapRow, property?: PropertyRow | null) {
   return {
     id: row.id,
     userId: row.userId,
@@ -16,6 +19,8 @@ function rowToApi(row: typeof swapsTable.$inferSelect) {
     city: row.city,
     accepts: row.accepts,
     description: row.description,
+    propertyId: row.propertyId ?? null,
+    propertyTitle: property?.title ?? null,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -23,8 +28,13 @@ function rowToApi(row: typeof swapsTable.$inferSelect) {
 router.get("/swaps", requireAuth(), async (req, res) => {
   try {
     const userId = req.auth.userId!;
-    const rows = await db.select().from(swapsTable).where(eq(swapsTable.userId, userId)).orderBy(swapsTable.createdAt);
-    res.json(rows.map(rowToApi));
+    const rows = await db
+      .select({ swap: swapsTable, property: propertiesTable })
+      .from(swapsTable)
+      .leftJoin(propertiesTable, eq(swapsTable.propertyId, propertiesTable.id))
+      .where(eq(swapsTable.userId, userId))
+      .orderBy(swapsTable.createdAt);
+    res.json(rows.map(r => rowToApi(r.swap, r.property)));
   } catch {
     res.status(500).json({ error: "Failed to fetch swaps" });
   }
@@ -42,8 +52,15 @@ router.post("/swaps", requireAuth(), async (req, res) => {
       city: body.city ?? "",
       accepts: body.accepts ?? "",
       description: body.description ?? "",
+      propertyId: body.propertyId ?? null,
     }).returning();
-    res.status(201).json(rowToApi(row));
+
+    let property: PropertyRow | null = null;
+    if (row.propertyId) {
+      const [p] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, row.propertyId));
+      property = p ?? null;
+    }
+    res.status(201).json(rowToApi(row, property));
   } catch {
     res.status(500).json({ error: "Failed to create swap" });
   }
@@ -61,9 +78,17 @@ router.patch("/swaps/:id", requireAuth(), async (req, res) => {
     if (body.city !== undefined) update.city = body.city;
     if (body.accepts !== undefined) update.accepts = body.accepts;
     if (body.description !== undefined) update.description = body.description;
+    if (body.propertyId !== undefined) update.propertyId = body.propertyId;
+
     const [row] = await db.update(swapsTable).set(update).where(and(eq(swapsTable.id, id), eq(swapsTable.userId, userId))).returning();
     if (!row) { res.status(404).json({ error: "Swap not found" }); return; }
-    res.json(rowToApi(row));
+
+    let property: PropertyRow | null = null;
+    if (row.propertyId) {
+      const [p] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, row.propertyId));
+      property = p ?? null;
+    }
+    res.json(rowToApi(row, property));
   } catch {
     res.status(500).json({ error: "Failed to update swap" });
   }

@@ -13,4 +13,5 @@ export interface SwapInput {
   city: string;
   accepts: string;
   description: string;
+  propertyId?: string;
 }

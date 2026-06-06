@@ -1,6 +1,7 @@
 import { pgTable, text, numeric, timestamp, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { propertiesTable } from "./properties";
 
 export const swapsTable = pgTable("swaps", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -11,6 +12,7 @@ export const swapsTable = pgTable("swaps", {
   city: text("city").notNull().default(""),
   accepts: text("accepts").notNull().default(""),
   description: text("description").notNull().default(""),
+  propertyId: uuid("property_id").references(() => propertiesTable.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

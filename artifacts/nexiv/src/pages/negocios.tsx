@@ -3,7 +3,7 @@ import { Plus, Filter, LayoutGrid, X, Trash2, Loader2, Flame, Snowflake, Thermom
 import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/page-header";
 import { DEAL_STAGES, TEMP_COLORS, fmtBRL, type Deal, type DealStage, type DealTemperature } from "@/lib/db";
-import { useGetDeals, useCreateDeal, useUpdateDeal, useDeleteDeal, getGetDealsQueryKey } from "@workspace/api-client-react";
+import { useGetDeals, useCreateDeal, useUpdateDeal, useDeleteDeal, getGetDealsQueryKey, useGetClients, useGetProperties } from "@workspace/api-client-react";
 import { toast } from "sonner";
 
 export default function NegociosPage() {
@@ -31,7 +31,7 @@ export default function NegociosPage() {
         await qc.cancelQueries({ queryKey: getGetDealsQueryKey() });
         const prev = qc.getQueryData<Deal[]>(getGetDealsQueryKey());
         qc.setQueryData<Deal[]>(getGetDealsQueryKey(), (xs) =>
-          (xs ?? []).map((d) => (d.id === id ? { ...d, ...patch } : d)),
+          (xs ?? []).map((d) => (d.id === id ? { ...d, ...patch } as Deal : d)),
         );
         return { prev };
       },
@@ -145,6 +145,12 @@ export default function NegociosPage() {
                             </span>
                           </div>
                           <div className="font-mono text-[14px] tabular-nums">{fmtBRL(Number(d.value))}</div>
+                          {(d.clientName || d.propertyTitle) && (
+                            <div className="mt-1.5 space-y-0.5">
+                              {d.clientName && <div className="text-[11px] text-muted-foreground truncate">👤 {d.clientName}</div>}
+                              {d.propertyTitle && <div className="text-[11px] text-muted-foreground truncate">🏠 {d.propertyTitle}</div>}
+                            </div>
+                          )}
                           <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1">
                               <Users2 className="h-3 w-3" /> {d.participants}
@@ -197,9 +203,22 @@ function DealPanel({
   const [notes, setNotes] = useState(deal.notes ?? "");
   const [stage, setStage] = useState<DealStage>(deal.stage);
   const [temperature, setTemperature] = useState<DealTemperature>(deal.temperature);
+  const [clientId, setClientId] = useState<string>(deal.clientId ?? "");
+  const [propertyId, setPropertyId] = useState<string>(deal.propertyId ?? "");
+
+  const { data: clients = [] } = useGetClients();
+  const { data: properties = [] } = useGetProperties();
 
   const save = () => {
-    onUpdate({ title, value: Number(value) || 0, notes, stage, temperature });
+    onUpdate({
+      title,
+      value: Number(value) || 0,
+      notes,
+      stage,
+      temperature,
+      clientId: clientId || null,
+      propertyId: propertyId || null,
+    });
     onClose();
   };
 
@@ -278,10 +297,21 @@ function DealPanel({
             />
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Workspace do negócio</div>
-            <div className="text-[12px] text-muted-foreground">
-              Em breve: vincular clientes, proprietários, imóveis, permutas e parceiros a este negócio.
+          <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Vínculos do negócio</div>
+            <div>
+              <label className="text-[11px] text-muted-foreground">Cliente</label>
+              <select value={clientId} onChange={e => setClientId(e.target.value)} className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-[13px] focus:border-emerald outline-none">
+                <option value="">— Sem cliente —</option>
+                {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] text-muted-foreground">Imóvel</label>
+              <select value={propertyId} onChange={e => setPropertyId(e.target.value)} className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-[13px] focus:border-emerald outline-none">
+                <option value="">— Sem imóvel —</option>
+                {properties.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+              </select>
             </div>
           </div>
 

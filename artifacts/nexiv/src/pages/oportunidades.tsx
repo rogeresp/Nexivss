@@ -61,6 +61,8 @@ export default function OportunidadesPage() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`rounded-md px-2 py-0.5 text-[10px] uppercase tracking-wider ${typeColor[o.type] ?? "bg-muted text-muted-foreground"}`}>{o.type}</span>
                     <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1"><Users2 className="h-3 w-3" /> {(o.parties ?? []).join(" · ")}</span>
+                    {(o as any).clientName && <span className="text-[11px] text-muted-foreground">👤 {(o as any).clientName}</span>}
+                    {(o as any).propertyTitle && <span className="text-[11px] text-muted-foreground">🏠 {(o as any).propertyTitle}</span>}
                   </div>
                   <div className="font-display text-[22px] leading-tight">{o.title}</div>
                   <p className="mt-1.5 text-[13px] text-muted-foreground leading-relaxed max-w-2xl">{o.summary}</p>

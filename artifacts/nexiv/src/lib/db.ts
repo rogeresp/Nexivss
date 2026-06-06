@@ -14,6 +14,10 @@ export type Deal = {
   tag: string | null;
   notes: string | null;
   position: number;
+  clientId: string | null;
+  clientName: string | null;
+  propertyId: string | null;
+  propertyTitle: string | null;
   createdAt: string;
   updatedAt: string;
 };

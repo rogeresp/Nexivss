@@ -13,4 +13,6 @@ export interface OpportunityInput {
   potential: number;
   parties: string[];
   summary: string;
+  clientId?: string;
+  propertyId?: string;
 }

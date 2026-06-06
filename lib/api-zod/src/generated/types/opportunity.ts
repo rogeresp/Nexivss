@@ -15,5 +15,13 @@ export interface Opportunity {
   potential: number;
   parties: string[];
   summary: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
 }

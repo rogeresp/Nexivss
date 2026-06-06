@@ -1,1 +1,3 @@
-- [Wouter link hooks](wouter-links.md) — wouter has no `useLink`; use `<Link to="...">` component directly
+- [NEXIV Stack & Conventions](nexiv-stack.md) — pnpm monorepo, Express+Drizzle API, React+Vite+wouter frontend, Clerk auth
+- [NEXIV FK Relationships](nexiv-fk-schema.md) — how entity FKs are wired in DB schema and API routes
+- [NEXIV API TypeScript Quirks](nexiv-api-ts-quirks.md) — pre-existing TS errors in api-server routes that don't block runtime

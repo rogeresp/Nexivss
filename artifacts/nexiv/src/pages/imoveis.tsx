@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, MapPin, Bed, Ruler, Share2, Lock, Globe, Users2, Loader2, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { useGetProperties, useCreateProperty, useDeleteProperty, getGetPropertiesQueryKey } from "@workspace/api-client-react";
+import { useGetProperties, useCreateProperty, useDeleteProperty, getGetPropertiesQueryKey, useGetOwners } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fmtBRL } from "@/lib/nexiv-data";
@@ -11,7 +11,8 @@ const cats = ["Todos", "Apartamento", "Casa", "Terreno", "Área", "Comercial"];
 function NovoImovelModal({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { mutate, isPending } = useCreateProperty({ mutation: { onSuccess: () => { qc.invalidateQueries({ queryKey: getGetPropertiesQueryKey() }); toast.success("Imóvel criado!"); onClose(); }, onError: () => toast.error("Erro ao criar imóvel.") } });
-  const [f, setF] = useState({ title: "", category: "Apartamento", price: "", city: "", state: "", bedrooms: "", area: "", status: "Disponível", visibility: "Privado", image: "" });
+  const { data: owners = [] } = useGetOwners();
+  const [f, setF] = useState({ title: "", category: "Apartamento", price: "", city: "", state: "", bedrooms: "", area: "", ownerId: "", status: "Disponível", visibility: "Privado", image: "" });
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF(p => ({ ...p, [k]: e.target.value }));
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
@@ -19,6 +20,14 @@ function NovoImovelModal({ onClose }: { onClose: () => void }) {
         <h3 className="font-display text-[20px]">Novo imóvel</h3>
         <div className="grid grid-cols-2 gap-3 text-[13px]">
           <div className="col-span-2"><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Título *</label><input value={f.title} onChange={set("title")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald" /></div>
+          <div className="col-span-2">
+            <label className="text-[11px] text-muted-foreground uppercase tracking-wider">Proprietário</label>
+            <select value={f.ownerId} onChange={set("ownerId")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald bg-background">
+              <option value="">— Sem proprietário —</option>
+              {owners.map(o => <option key={o.id} value={o.id}>{o.name}{o.city ? ` · ${o.city}` : ""}</option>)}
+            </select>
+            {owners.length === 0 && <p className="mt-1 text-[11px] text-muted-foreground">Cadastre um proprietário primeiro para vinculá-lo.</p>}
+          </div>
           <div><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Categoria</label>
             <select value={f.category} onChange={set("category")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald bg-background">
               {["Apartamento","Casa","Terreno","Condomínio","Prédio","Área","Comercial"].map(c=><option key={c}>{c}</option>)}
@@ -43,7 +52,7 @@ function NovoImovelModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex gap-2 pt-2">
           <button onClick={onClose} className="flex-1 border border-border rounded-md py-2 text-[13px] hover:border-border-strong">Cancelar</button>
-          <button disabled={isPending || !f.title} onClick={() => mutate({ data: { title: f.title, category: f.category, price: Number(f.price) || 0, city: f.city, state: f.state, bedrooms: f.bedrooms ? Number(f.bedrooms) : undefined, area: Number(f.area) || 0, status: f.status, visibility: f.visibility, image: f.image || undefined } })} className="flex-1 bg-foreground text-background rounded-md py-2 text-[13px] font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button disabled={isPending || !f.title} onClick={() => mutate({ data: { title: f.title, category: f.category, price: Number(f.price) || 0, city: f.city, state: f.state, bedrooms: f.bedrooms ? Number(f.bedrooms) : undefined, area: Number(f.area) || 0, ownerId: f.ownerId || undefined, status: f.status, visibility: f.visibility, image: f.image || undefined } })} className="flex-1 bg-foreground text-background rounded-md py-2 text-[13px] font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Criar imóvel
           </button>
         </div>
@@ -106,6 +115,7 @@ export default function ImoveisPage() {
                   {p.area > 0 && <span className="inline-flex items-center gap-1"><Ruler className="h-3 w-3" />{p.area}m²</span>}
                 </div>
                 {(p.highlights ?? []).length > 0 && <div className="flex flex-wrap gap-1">{(p.highlights ?? []).slice(0, 3).map(h => <span key={h} className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">{h}</span>)}</div>}
+                {p.ownerName && <div className="text-[11px] text-muted-foreground"><span className="font-medium text-foreground">Prop.:</span> {p.ownerName}</div>}
                 <div className="flex items-end justify-between pt-2 border-t border-border">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Valor</div>

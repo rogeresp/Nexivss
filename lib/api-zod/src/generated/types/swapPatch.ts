@@ -13,4 +13,6 @@ export interface SwapPatch {
   city?: string;
   accepts?: string;
   description?: string;
+  /** @nullable */
+  propertyId?: string | null;
 }

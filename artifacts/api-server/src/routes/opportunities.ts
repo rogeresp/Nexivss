@@ -1,12 +1,16 @@
 import { Router } from "express";
 import { requireAuth } from "@clerk/express";
 import { db } from "@workspace/db";
-import { opportunitiesTable } from "@workspace/db/schema";
+import { opportunitiesTable, clientsTable, propertiesTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
 
 const router = Router();
 
-function rowToApi(row: typeof opportunitiesTable.$inferSelect) {
+type OpportunityRow = typeof opportunitiesTable.$inferSelect;
+type ClientRow = typeof clientsTable.$inferSelect;
+type PropertyRow = typeof propertiesTable.$inferSelect;
+
+function rowToApi(row: OpportunityRow, client?: ClientRow | null, property?: PropertyRow | null) {
   return {
     id: row.id,
     userId: row.userId,
@@ -16,6 +20,10 @@ function rowToApi(row: typeof opportunitiesTable.$inferSelect) {
     potential: Number(row.potential),
     parties: row.parties ?? [],
     summary: row.summary,
+    clientId: row.clientId ?? null,
+    clientName: client?.name ?? null,
+    propertyId: row.propertyId ?? null,
+    propertyTitle: property?.title ?? null,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -23,8 +31,14 @@ function rowToApi(row: typeof opportunitiesTable.$inferSelect) {
 router.get("/opportunities", requireAuth(), async (req, res) => {
   try {
     const userId = req.auth.userId!;
-    const rows = await db.select().from(opportunitiesTable).where(eq(opportunitiesTable.userId, userId)).orderBy(opportunitiesTable.score);
-    res.json(rows.map(rowToApi));
+    const rows = await db
+      .select({ opportunity: opportunitiesTable, client: clientsTable, property: propertiesTable })
+      .from(opportunitiesTable)
+      .leftJoin(clientsTable, eq(opportunitiesTable.clientId, clientsTable.id))
+      .leftJoin(propertiesTable, eq(opportunitiesTable.propertyId, propertiesTable.id))
+      .where(eq(opportunitiesTable.userId, userId))
+      .orderBy(opportunitiesTable.score);
+    res.json(rows.map(r => rowToApi(r.opportunity, r.client, r.property)));
   } catch {
     res.status(500).json({ error: "Failed to fetch opportunities" });
   }
@@ -42,8 +56,21 @@ router.post("/opportunities", requireAuth(), async (req, res) => {
       potential: String(body.potential ?? 0),
       parties: body.parties ?? [],
       summary: body.summary ?? "",
+      clientId: body.clientId ?? null,
+      propertyId: body.propertyId ?? null,
     }).returning();
-    res.status(201).json(rowToApi(row));
+
+    let client: ClientRow | null = null;
+    let property: PropertyRow | null = null;
+    if (row.clientId) {
+      const [c] = await db.select().from(clientsTable).where(eq(clientsTable.id, row.clientId));
+      client = c ?? null;
+    }
+    if (row.propertyId) {
+      const [p] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, row.propertyId));
+      property = p ?? null;
+    }
+    res.status(201).json(rowToApi(row, client, property));
   } catch {
     res.status(500).json({ error: "Failed to create opportunity" });
   }

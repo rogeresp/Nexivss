@@ -19,6 +19,14 @@ export interface Deal {
   /** @nullable */
   notes?: string | null;
   position: number;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
+  /** @nullable */
+  propertyTitle?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, ArrowLeftRight, MapPin, Loader2, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { useGetSwaps, useCreateSwap, useDeleteSwap, getGetSwapsQueryKey } from "@workspace/api-client-react";
+import { useGetSwaps, useCreateSwap, useDeleteSwap, getGetSwapsQueryKey, useGetProperties } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fmtBRL } from "@/lib/nexiv-data";
@@ -11,7 +11,8 @@ const TIPOS = ["Imóvel","Terreno","Carro","Caminhão","Máquina","Embarcação"
 function NovoAtivoModal({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { mutate, isPending } = useCreateSwap({ mutation: { onSuccess: () => { qc.invalidateQueries({ queryKey: getGetSwapsQueryKey() }); toast.success("Ativo criado!"); onClose(); }, onError: () => toast.error("Erro ao criar ativo.") } });
-  const [f, setF] = useState({ type: "Imóvel", title: "", value: "", city: "", accepts: "", description: "" });
+  const { data: properties = [] } = useGetProperties();
+  const [f, setF] = useState({ type: "Imóvel", title: "", value: "", city: "", accepts: "", description: "", propertyId: "" });
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF(p => ({ ...p, [k]: e.target.value }));
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
@@ -26,12 +27,21 @@ function NovoAtivoModal({ onClose }: { onClose: () => void }) {
           </div>
           <div><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Valor (R$)</label><input value={f.value} onChange={set("value")} type="number" className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald" /></div>
           <div className="col-span-2"><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Cidade</label><input value={f.city} onChange={set("city")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald" /></div>
+          {f.type === "Imóvel" && (
+            <div className="col-span-2">
+              <label className="text-[11px] text-muted-foreground uppercase tracking-wider">Vincular ao portfólio</label>
+              <select value={f.propertyId} onChange={set("propertyId")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald bg-background">
+                <option value="">— Nenhum imóvel do portfólio —</option>
+                {properties.map(p => <option key={p.id} value={p.id}>{p.title}{p.city ? ` · ${p.city}` : ""}</option>)}
+              </select>
+            </div>
+          )}
           <div className="col-span-2"><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Aceita receber</label><input value={f.accepts} onChange={set("accepts")} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald" /></div>
           <div className="col-span-2"><label className="text-[11px] text-muted-foreground uppercase tracking-wider">Descrição</label><textarea value={f.description} onChange={set("description")} rows={3} className="mt-1 w-full border border-border rounded-md px-3 py-2 outline-none focus:border-emerald resize-none" /></div>
         </div>
         <div className="flex gap-2 pt-2">
           <button onClick={onClose} className="flex-1 border border-border rounded-md py-2 text-[13px] hover:border-border-strong">Cancelar</button>
-          <button disabled={isPending || !f.title} onClick={() => mutate({ data: { type: f.type, title: f.title, value: Number(f.value) || 0, city: f.city, accepts: f.accepts, description: f.description } })} className="flex-1 bg-foreground text-background rounded-md py-2 text-[13px] font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button disabled={isPending || !f.title} onClick={() => mutate({ data: { type: f.type, title: f.title, value: Number(f.value) || 0, city: f.city, accepts: f.accepts, description: f.description, propertyId: f.propertyId || undefined } })} className="flex-1 bg-foreground text-background rounded-md py-2 text-[13px] font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Criar ativo
           </button>
         </div>

@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: NEXIV API specification
@@ -9,26 +8,18 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: deals
-    description: Deal pipeline operations
   - name: clients
-    description: Client operations
   - name: owners
-    description: Owner operations
   - name: properties
-    description: Property operations
   - name: swaps
-    description: Swap asset operations
   - name: opportunities
-    description: Opportunity operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -36,11 +27,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
   /deals:
     get:
       operationId: getDeals
       tags: [deals]
-      summary: List all deals for the authenticated user
+      summary: List all deals
       responses:
         "200":
           description: List of deals
@@ -55,7 +47,7 @@ paths:
     post:
       operationId: createDeal
       tags: [deals]
-      summary: Create a new deal
+      summary: Create a deal
       requestBody:
         required: true
         content:
@@ -90,7 +82,7 @@ paths:
               $ref: "#/components/schemas/DealPatch"
       responses:
         "200":
-          description: Updated deal
+          description: Updated
           content:
             application/json:
               schema:
@@ -121,7 +113,7 @@ paths:
     get:
       operationId: getClients
       tags: [clients]
-      summary: List all clients for the authenticated user
+      summary: List all clients
       responses:
         "200":
           description: List of clients
@@ -136,7 +128,7 @@ paths:
     post:
       operationId: createClient
       tags: [clients]
-      summary: Create a new client
+      summary: Create a client
       requestBody:
         required: true
         content:
@@ -171,7 +163,7 @@ paths:
               $ref: "#/components/schemas/ClientPatch"
       responses:
         "200":
-          description: Updated client
+          description: Updated
           content:
             application/json:
               schema:
@@ -202,7 +194,7 @@ paths:
     get:
       operationId: getOwners
       tags: [owners]
-      summary: List all owners for the authenticated user
+      summary: List all owners
       responses:
         "200":
           description: List of owners
@@ -217,7 +209,7 @@ paths:
     post:
       operationId: createOwner
       tags: [owners]
-      summary: Create a new owner
+      summary: Create an owner
       requestBody:
         required: true
         content:
@@ -252,7 +244,7 @@ paths:
               $ref: "#/components/schemas/OwnerPatch"
       responses:
         "200":
-          description: Updated owner
+          description: Updated
           content:
             application/json:
               schema:
@@ -264,7 +256,7 @@ paths:
     delete:
       operationId: deleteOwner
       tags: [owners]
-      summary: Delete an owner
+      summary: Delete an owner (blocked if owner has properties)
       parameters:
         - name: id
           in: path
@@ -278,12 +270,18 @@ paths:
           description: Unauthorized
         "404":
           description: Not found
+        "409":
+          description: Owner has properties — cannot delete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
 
   /properties:
     get:
       operationId: getProperties
       tags: [properties]
-      summary: List all properties for the authenticated user
+      summary: List all properties (includes ownerName)
       responses:
         "200":
           description: List of properties
@@ -298,7 +296,7 @@ paths:
     post:
       operationId: createProperty
       tags: [properties]
-      summary: Create a new property
+      summary: Create a property
       requestBody:
         required: true
         content:
@@ -333,7 +331,7 @@ paths:
               $ref: "#/components/schemas/PropertyPatch"
       responses:
         "200":
-          description: Updated property
+          description: Updated
           content:
             application/json:
               schema:
@@ -364,7 +362,7 @@ paths:
     get:
       operationId: getSwaps
       tags: [swaps]
-      summary: List all swap assets for the authenticated user
+      summary: List all swap assets
       responses:
         "200":
           description: List of swap assets
@@ -379,7 +377,7 @@ paths:
     post:
       operationId: createSwap
       tags: [swaps]
-      summary: Create a new swap asset
+      summary: Create a swap asset
       requestBody:
         required: true
         content:
@@ -414,7 +412,7 @@ paths:
               $ref: "#/components/schemas/SwapPatch"
       responses:
         "200":
-          description: Updated swap
+          description: Updated
           content:
             application/json:
               schema:
@@ -445,7 +443,7 @@ paths:
     get:
       operationId: getOpportunities
       tags: [opportunities]
-      summary: List all opportunities for the authenticated user
+      summary: List all opportunities
       responses:
         "200":
           description: List of opportunities
@@ -460,7 +458,7 @@ paths:
     post:
       operationId: createOpportunity
       tags: [opportunities]
-      summary: Create a new opportunity
+      summary: Create an opportunity
       requestBody:
         required: true
         content:
@@ -502,8 +500,16 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
+
+    ConflictError:
+      type: object
+      properties:
+        error:
+          type: string
+        count:
+          type: integer
+      required: [error]
 
     Deal:
       type: object
@@ -529,6 +535,14 @@ components:
           type: ["string", "null"]
         position:
           type: integer
+        clientId:
+          type: ["string", "null"]
+        clientName:
+          type: ["string", "null"]
+        propertyId:
+          type: ["string", "null"]
+        propertyTitle:
+          type: ["string", "null"]
         createdAt:
           type: string
         updatedAt:
@@ -553,6 +567,10 @@ components:
           type: string
         position:
           type: integer
+        clientId:
+          type: string
+        propertyId:
+          type: string
     DealPatch:
       type: object
       properties:
@@ -572,6 +590,10 @@ components:
           type: ["string", "null"]
         position:
           type: integer
+        clientId:
+          type: ["string", "null"]
+        propertyId:
+          type: ["string", "null"]
 
     Client:
       type: object
@@ -731,6 +753,8 @@ components:
           type: number
         ownerId:
           type: ["string", "null"]
+        ownerName:
+          type: ["string", "null"]
         status:
           type: string
         visibility:
@@ -823,6 +847,10 @@ components:
           type: string
         description:
           type: string
+        propertyId:
+          type: ["string", "null"]
+        propertyTitle:
+          type: ["string", "null"]
         createdAt:
           type: string
     SwapInput:
@@ -841,6 +869,8 @@ components:
           type: string
         description:
           type: string
+        propertyId:
+          type: string
     SwapPatch:
       type: object
       properties:
@@ -856,6 +886,8 @@ components:
           type: string
         description:
           type: string
+        propertyId:
+          type: ["string", "null"]
 
     Opportunity:
       type: object
@@ -879,6 +911,14 @@ components:
             type: string
         summary:
           type: string
+        clientId:
+          type: ["string", "null"]
+        clientName:
+          type: ["string", "null"]
+        propertyId:
+          type: ["string", "null"]
+        propertyTitle:
+          type: ["string", "null"]
         createdAt:
           type: string
     OpportunityInput:
@@ -898,4 +938,8 @@ components:
           items:
             type: string
         summary:
+          type: string
+        clientId:
+          type: string
+        propertyId:
           type: string

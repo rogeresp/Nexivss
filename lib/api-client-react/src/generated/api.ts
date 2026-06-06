@@ -23,6 +23,7 @@ import type {
   Client,
   ClientInput,
   ClientPatch,
+  ConflictError,
   Deal,
   DealInput,
   DealPatch,
@@ -61,7 +62,6 @@ export const getHealthCheckUrl = () => {
 }
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const healthCheck = async ( options?: RequestInit): Promise<HealthStatus> => {
@@ -139,7 +139,7 @@ export const getGetDealsUrl = () => {
 }
 
 /**
- * @summary List all deals for the authenticated user
+ * @summary List all deals
  */
 export const getDeals = async ( options?: RequestInit): Promise<Deal[]> => {
 
@@ -186,7 +186,7 @@ export type GetDealsQueryError = ErrorType<void>
 
 
 /**
- * @summary List all deals for the authenticated user
+ * @summary List all deals
  */
 
 export function useGetDeals<TData = Awaited<ReturnType<typeof getDeals>>, TError = ErrorType<void>>(
@@ -216,7 +216,7 @@ export const getCreateDealUrl = () => {
 }
 
 /**
- * @summary Create a new deal
+ * @summary Create a deal
  */
 export const createDeal = async (dealInput: DealInput, options?: RequestInit): Promise<Deal> => {
 
@@ -265,7 +265,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateDealMutationError = ErrorType<void>
 
     /**
- * @summary Create a new deal
+ * @summary Create a deal
  */
 export const useCreateDeal = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDeal>>, TError,{data: BodyType<DealInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -429,7 +429,7 @@ export const getGetClientsUrl = () => {
 }
 
 /**
- * @summary List all clients for the authenticated user
+ * @summary List all clients
  */
 export const getClients = async ( options?: RequestInit): Promise<Client[]> => {
 
@@ -476,7 +476,7 @@ export type GetClientsQueryError = ErrorType<void>
 
 
 /**
- * @summary List all clients for the authenticated user
+ * @summary List all clients
  */
 
 export function useGetClients<TData = Awaited<ReturnType<typeof getClients>>, TError = ErrorType<void>>(
@@ -506,7 +506,7 @@ export const getCreateClientUrl = () => {
 }
 
 /**
- * @summary Create a new client
+ * @summary Create a client
  */
 export const createClient = async (clientInput: ClientInput, options?: RequestInit): Promise<Client> => {
 
@@ -555,7 +555,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateClientMutationError = ErrorType<void>
 
     /**
- * @summary Create a new client
+ * @summary Create a client
  */
 export const useCreateClient = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createClient>>, TError,{data: BodyType<ClientInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -719,7 +719,7 @@ export const getGetOwnersUrl = () => {
 }
 
 /**
- * @summary List all owners for the authenticated user
+ * @summary List all owners
  */
 export const getOwners = async ( options?: RequestInit): Promise<Owner[]> => {
 
@@ -766,7 +766,7 @@ export type GetOwnersQueryError = ErrorType<void>
 
 
 /**
- * @summary List all owners for the authenticated user
+ * @summary List all owners
  */
 
 export function useGetOwners<TData = Awaited<ReturnType<typeof getOwners>>, TError = ErrorType<void>>(
@@ -796,7 +796,7 @@ export const getCreateOwnerUrl = () => {
 }
 
 /**
- * @summary Create a new owner
+ * @summary Create an owner
  */
 export const createOwner = async (ownerInput: OwnerInput, options?: RequestInit): Promise<Owner> => {
 
@@ -845,7 +845,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOwnerMutationError = ErrorType<void>
 
     /**
- * @summary Create a new owner
+ * @summary Create an owner
  */
 export const useCreateOwner = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOwner>>, TError,{data: BodyType<OwnerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -939,7 +939,7 @@ export const getDeleteOwnerUrl = (id: string,) => {
 }
 
 /**
- * @summary Delete an owner
+ * @summary Delete an owner (blocked if owner has properties)
  */
 export const deleteOwner = async (id: string, options?: RequestInit): Promise<void> => {
 
@@ -955,7 +955,7 @@ export const deleteOwner = async (id: string, options?: RequestInit): Promise<vo
 
 
 
-export const getDeleteOwnerMutationOptions = <TError = ErrorType<void>,
+export const getDeleteOwnerMutationOptions = <TError = ErrorType<void | ConflictError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwner>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteOwner>>, TError,{id: string}, TContext> => {
 
@@ -984,12 +984,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOwner>>>
 
-    export type DeleteOwnerMutationError = ErrorType<void>
+    export type DeleteOwnerMutationError = ErrorType<void | ConflictError>
 
     /**
- * @summary Delete an owner
+ * @summary Delete an owner (blocked if owner has properties)
  */
-export const useDeleteOwner = <TError = ErrorType<void>,
+export const useDeleteOwner = <TError = ErrorType<void | ConflictError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwner>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteOwner>>,
@@ -1009,7 +1009,7 @@ export const getGetPropertiesUrl = () => {
 }
 
 /**
- * @summary List all properties for the authenticated user
+ * @summary List all properties (includes ownerName)
  */
 export const getProperties = async ( options?: RequestInit): Promise<Property[]> => {
 
@@ -1056,7 +1056,7 @@ export type GetPropertiesQueryError = ErrorType<void>
 
 
 /**
- * @summary List all properties for the authenticated user
+ * @summary List all properties (includes ownerName)
  */
 
 export function useGetProperties<TData = Awaited<ReturnType<typeof getProperties>>, TError = ErrorType<void>>(
@@ -1086,7 +1086,7 @@ export const getCreatePropertyUrl = () => {
 }
 
 /**
- * @summary Create a new property
+ * @summary Create a property
  */
 export const createProperty = async (propertyInput: PropertyInput, options?: RequestInit): Promise<Property> => {
 
@@ -1135,7 +1135,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreatePropertyMutationError = ErrorType<void>
 
     /**
- * @summary Create a new property
+ * @summary Create a property
  */
 export const useCreateProperty = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProperty>>, TError,{data: BodyType<PropertyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1299,7 +1299,7 @@ export const getGetSwapsUrl = () => {
 }
 
 /**
- * @summary List all swap assets for the authenticated user
+ * @summary List all swap assets
  */
 export const getSwaps = async ( options?: RequestInit): Promise<Swap[]> => {
 
@@ -1346,7 +1346,7 @@ export type GetSwapsQueryError = ErrorType<void>
 
 
 /**
- * @summary List all swap assets for the authenticated user
+ * @summary List all swap assets
  */
 
 export function useGetSwaps<TData = Awaited<ReturnType<typeof getSwaps>>, TError = ErrorType<void>>(
@@ -1376,7 +1376,7 @@ export const getCreateSwapUrl = () => {
 }
 
 /**
- * @summary Create a new swap asset
+ * @summary Create a swap asset
  */
 export const createSwap = async (swapInput: SwapInput, options?: RequestInit): Promise<Swap> => {
 
@@ -1425,7 +1425,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateSwapMutationError = ErrorType<void>
 
     /**
- * @summary Create a new swap asset
+ * @summary Create a swap asset
  */
 export const useCreateSwap = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSwap>>, TError,{data: BodyType<SwapInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1589,7 +1589,7 @@ export const getGetOpportunitiesUrl = () => {
 }
 
 /**
- * @summary List all opportunities for the authenticated user
+ * @summary List all opportunities
  */
 export const getOpportunities = async ( options?: RequestInit): Promise<Opportunity[]> => {
 
@@ -1636,7 +1636,7 @@ export type GetOpportunitiesQueryError = ErrorType<void>
 
 
 /**
- * @summary List all opportunities for the authenticated user
+ * @summary List all opportunities
  */
 
 export function useGetOpportunities<TData = Awaited<ReturnType<typeof getOpportunities>>, TError = ErrorType<void>>(
@@ -1666,7 +1666,7 @@ export const getCreateOpportunityUrl = () => {
 }
 
 /**
- * @summary Create a new opportunity
+ * @summary Create an opportunity
  */
 export const createOpportunity = async (opportunityInput: OpportunityInput, options?: RequestInit): Promise<Opportunity> => {
 
@@ -1715,7 +1715,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOpportunityMutationError = ErrorType<void>
 
     /**
- * @summary Create a new opportunity
+ * @summary Create an opportunity
  */
 export const useCreateOpportunity = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpportunity>>, TError,{data: BodyType<OpportunityInput>}, TContext>, request?: SecondParameter<typeof customFetch>}

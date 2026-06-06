@@ -37,7 +37,7 @@ export default function ProprietariosPage() {
   const qc = useQueryClient();
   const { data: owners = [], isLoading } = useGetOwners();
   const { data: properties = [] } = useGetProperties();
-  const { mutate: del } = useDeleteOwner({ mutation: { onSuccess: () => { qc.invalidateQueries({ queryKey: getGetOwnersQueryKey() }); toast.success("Proprietário removido."); }, onError: () => toast.error("Erro ao remover.") } });
+  const { mutate: del } = useDeleteOwner({ mutation: { onSuccess: () => { qc.invalidateQueries({ queryKey: getGetOwnersQueryKey() }); toast.success("Proprietário removido."); }, onError: (err: any) => { const msg = err?.response?.data?.error ?? "Erro ao remover proprietário."; toast.error(msg); } } });
 
   return (
     <div className="px-8 py-8 space-y-6">

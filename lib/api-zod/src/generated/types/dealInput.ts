@@ -15,4 +15,6 @@ export interface DealInput {
   tag?: string;
   notes?: string;
   position?: number;
+  clientId?: string;
+  propertyId?: string;
 }

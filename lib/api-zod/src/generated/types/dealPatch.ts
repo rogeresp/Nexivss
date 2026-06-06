@@ -17,4 +17,8 @@ export interface DealPatch {
   /** @nullable */
   notes?: string | null;
   position?: number;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  propertyId?: string | null;
 }

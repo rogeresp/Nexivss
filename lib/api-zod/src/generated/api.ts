@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,7 +17,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary List all deals for the authenticated user
+ * @summary List all deals
  */
 export const GetDealsResponseItem = zod.object({
   "id": zod.string(),
@@ -31,6 +30,10 @@ export const GetDealsResponseItem = zod.object({
   "tag": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "position": zod.number(),
+  "clientId": zod.string().nullish(),
+  "clientName": zod.string().nullish(),
+  "propertyId": zod.string().nullish(),
+  "propertyTitle": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -38,7 +41,7 @@ export const GetDealsResponse = zod.array(GetDealsResponseItem)
 
 
 /**
- * @summary Create a new deal
+ * @summary Create a deal
  */
 export const CreateDealBody = zod.object({
   "title": zod.string(),
@@ -48,7 +51,9 @@ export const CreateDealBody = zod.object({
   "participants": zod.number().optional(),
   "tag": zod.string().optional(),
   "notes": zod.string().optional(),
-  "position": zod.number().optional()
+  "position": zod.number().optional(),
+  "clientId": zod.string().optional(),
+  "propertyId": zod.string().optional()
 })
 
 
@@ -67,7 +72,9 @@ export const UpdateDealBody = zod.object({
   "participants": zod.number().optional(),
   "tag": zod.string().nullish(),
   "notes": zod.string().nullish(),
-  "position": zod.number().optional()
+  "position": zod.number().optional(),
+  "clientId": zod.string().nullish(),
+  "propertyId": zod.string().nullish()
 })
 
 export const UpdateDealResponse = zod.object({
@@ -81,6 +88,10 @@ export const UpdateDealResponse = zod.object({
   "tag": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "position": zod.number(),
+  "clientId": zod.string().nullish(),
+  "clientName": zod.string().nullish(),
+  "propertyId": zod.string().nullish(),
+  "propertyTitle": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -95,7 +106,7 @@ export const DeleteDealParams = zod.object({
 
 
 /**
- * @summary List all clients for the authenticated user
+ * @summary List all clients
  */
 export const GetClientsResponseItem = zod.object({
   "id": zod.string(),
@@ -116,7 +127,7 @@ export const GetClientsResponse = zod.array(GetClientsResponseItem)
 
 
 /**
- * @summary Create a new client
+ * @summary Create a client
  */
 export const CreateClientBody = zod.object({
   "name": zod.string(),
@@ -178,7 +189,7 @@ export const DeleteClientParams = zod.object({
 
 
 /**
- * @summary List all owners for the authenticated user
+ * @summary List all owners
  */
 export const GetOwnersResponseItem = zod.object({
   "id": zod.string(),
@@ -196,7 +207,7 @@ export const GetOwnersResponse = zod.array(GetOwnersResponseItem)
 
 
 /**
- * @summary Create a new owner
+ * @summary Create an owner
  */
 export const CreateOwnerBody = zod.object({
   "name": zod.string(),
@@ -239,7 +250,7 @@ export const UpdateOwnerResponse = zod.object({
 
 
 /**
- * @summary Delete an owner
+ * @summary Delete an owner (blocked if owner has properties)
  */
 export const DeleteOwnerParams = zod.object({
   "id": zod.coerce.string()
@@ -247,7 +258,7 @@ export const DeleteOwnerParams = zod.object({
 
 
 /**
- * @summary List all properties for the authenticated user
+ * @summary List all properties (includes ownerName)
  */
 export const GetPropertiesResponseItem = zod.object({
   "id": zod.string(),
@@ -260,6 +271,7 @@ export const GetPropertiesResponseItem = zod.object({
   "bedrooms": zod.number().nullish(),
   "area": zod.number(),
   "ownerId": zod.string().nullish(),
+  "ownerName": zod.string().nullish(),
   "status": zod.string(),
   "visibility": zod.string(),
   "image": zod.string().nullish(),
@@ -270,7 +282,7 @@ export const GetPropertiesResponse = zod.array(GetPropertiesResponseItem)
 
 
 /**
- * @summary Create a new property
+ * @summary Create a property
  */
 export const CreatePropertyBody = zod.object({
   "title": zod.string(),
@@ -321,6 +333,7 @@ export const UpdatePropertyResponse = zod.object({
   "bedrooms": zod.number().nullish(),
   "area": zod.number(),
   "ownerId": zod.string().nullish(),
+  "ownerName": zod.string().nullish(),
   "status": zod.string(),
   "visibility": zod.string(),
   "image": zod.string().nullish(),
@@ -338,7 +351,7 @@ export const DeletePropertyParams = zod.object({
 
 
 /**
- * @summary List all swap assets for the authenticated user
+ * @summary List all swap assets
  */
 export const GetSwapsResponseItem = zod.object({
   "id": zod.string(),
@@ -349,13 +362,15 @@ export const GetSwapsResponseItem = zod.object({
   "city": zod.string(),
   "accepts": zod.string(),
   "description": zod.string(),
+  "propertyId": zod.string().nullish(),
+  "propertyTitle": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const GetSwapsResponse = zod.array(GetSwapsResponseItem)
 
 
 /**
- * @summary Create a new swap asset
+ * @summary Create a swap asset
  */
 export const CreateSwapBody = zod.object({
   "type": zod.string(),
@@ -363,7 +378,8 @@ export const CreateSwapBody = zod.object({
   "value": zod.number(),
   "city": zod.string(),
   "accepts": zod.string(),
-  "description": zod.string()
+  "description": zod.string(),
+  "propertyId": zod.string().optional()
 })
 
 
@@ -380,7 +396,8 @@ export const UpdateSwapBody = zod.object({
   "value": zod.number().optional(),
   "city": zod.string().optional(),
   "accepts": zod.string().optional(),
-  "description": zod.string().optional()
+  "description": zod.string().optional(),
+  "propertyId": zod.string().nullish()
 })
 
 export const UpdateSwapResponse = zod.object({
@@ -392,6 +409,8 @@ export const UpdateSwapResponse = zod.object({
   "city": zod.string(),
   "accepts": zod.string(),
   "description": zod.string(),
+  "propertyId": zod.string().nullish(),
+  "propertyTitle": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -405,7 +424,7 @@ export const DeleteSwapParams = zod.object({
 
 
 /**
- * @summary List all opportunities for the authenticated user
+ * @summary List all opportunities
  */
 export const GetOpportunitiesResponseItem = zod.object({
   "id": zod.string(),
@@ -416,13 +435,17 @@ export const GetOpportunitiesResponseItem = zod.object({
   "potential": zod.number(),
   "parties": zod.array(zod.string()),
   "summary": zod.string(),
+  "clientId": zod.string().nullish(),
+  "clientName": zod.string().nullish(),
+  "propertyId": zod.string().nullish(),
+  "propertyTitle": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const GetOpportunitiesResponse = zod.array(GetOpportunitiesResponseItem)
 
 
 /**
- * @summary Create a new opportunity
+ * @summary Create an opportunity
  */
 export const CreateOpportunityBody = zod.object({
   "title": zod.string(),
@@ -430,7 +453,9 @@ export const CreateOpportunityBody = zod.object({
   "score": zod.number(),
   "potential": zod.number(),
   "parties": zod.array(zod.string()),
-  "summary": zod.string()
+  "summary": zod.string(),
+  "clientId": zod.string().optional(),
+  "propertyId": zod.string().optional()
 })
 
 

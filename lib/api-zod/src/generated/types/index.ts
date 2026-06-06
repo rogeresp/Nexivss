@@ -9,6 +9,7 @@
 export * from './client';
 export * from './clientInput';
 export * from './clientPatch';
+export * from './conflictError';
 export * from './deal';
 export * from './dealInput';
 export * from './dealPatch';
