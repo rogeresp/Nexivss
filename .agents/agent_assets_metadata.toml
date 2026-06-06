@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "FOAVjQbRPRGJmxZvKk-FD"
+uri = "file://artifacts/nexiv-mobile/assets/images/icon.png"
+type = "image"
+title = "nexiv mobile app icon"
