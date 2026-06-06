@@ -6,7 +6,21 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './client';
+export * from './clientInput';
+export * from './clientPatch';
 export * from './deal';
 export * from './dealInput';
 export * from './dealPatch';
 export * from './healthStatus';
+export * from './opportunity';
+export * from './opportunityInput';
+export * from './owner';
+export * from './ownerInput';
+export * from './ownerPatch';
+export * from './property';
+export * from './propertyInput';
+export * from './propertyPatch';
+export * from './swap';
+export * from './swapInput';
+export * from './swapPatch';

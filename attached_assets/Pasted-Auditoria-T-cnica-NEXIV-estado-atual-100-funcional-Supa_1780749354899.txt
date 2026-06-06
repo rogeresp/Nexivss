@@ -1,0 +1,57 @@
+Auditoria Técnica — NEXIV (estado atual)
+✅ 100% funcional (Supabase real, persistente)
+Item	Tabela	Observação
+Autenticação (login, signup, signout, Google, Apple, Email)	auth.users + profiles	Provedores configurados, trigger handle_new_user cria profile automaticamente
+Multi-tenant + RLS	todas as 12 tabelas	RLS ativo em 100% das tabelas, escopo auth.uid() = user_id
+Kanban de Negócios (/negocios)	deals	CRUD real: criar, mover entre 6 etapas, editar valor/temperatura/notas, deletar, drag&drop persistente, Realtime entre abas
+Total funcional: 1 módulo (Negócios) + camada de auth/RLS. É o único lugar onde dados são salvos no banco hoje.
+
+🟡 Apenas UI (mock estático em src/lib/nexiv-data.ts)
+Todas estas telas renderizam, mas não persistem nada:
+
+Rota	Mock que usa	Status
+/ (Dashboard)	clients, deals, properties, owners, swapAssets, opportunities	100% visual, números fixos
+/clientes	clients	Listagem mock, botões sem ação
+/proprietarios	owners, properties	Listagem mock
+/imoveis	properties	Listagem mock, sem upload, sem publicar
+/permutas	swapAssets	Listagem mock
+/oportunidades	opportunities	Cards mock, "match 96%" é hardcoded
+/rede	networkBrokers	Lista de corretores fake, sem feed, sem salvar, sem comentar, sem parceria
+/assistente	—	Página existe mas vazia/visual
+/configuracoes	—	Visual
+📊 Tabelas Supabase — uso real
+Tabela	Existe	Conectada ao frontend	Linhas
+profiles	✅	só leitura no TopBar (iniciais)	1
+deals	✅	✅ CRUD completo	1
+clients	✅	❌ não conectada	0
+owners	✅	❌ não conectada	0
+properties	✅	❌ não conectada	0
+deal_items	✅	❌ não conectada (sem vínculo cliente↔negócio, imóvel↔negócio)	0
+swaps	✅	❌ não conectada	0
+opportunities	✅	❌ não conectada (UI lê do mock)	0
+partnerships	✅	❌ não conectada	0
+messages	✅	❌ não conectada (sem chat)	0
+saved_properties	✅	❌ não conectada	0
+property_comments	✅	❌ não conectada	0
+11 de 12 tabelas existem no banco mas estão zeradas e não têm UI ligada.
+
+🤖 IA — estado real
+O componente src/components/ai-assistant.tsx é 100% chat fake.
+Respostas são geradas por cannedReply() — uma função local de if/else em strings hardcoded.
+Nenhuma chamada para Lovable AI Gateway, OpenAI ou qualquer modelo.
+Não executa nenhuma ação no banco (não cria cliente, não cria negócio, não busca dados).
+LOVABLE_API_KEY está provisionada como secret, mas não é usada em lugar nenhum.
+Veredito: a IA é teatro de UI. Zero inteligência real.
+
+🌐 Rede social / Feed — estado real
+/rede mostra cards de corretores mockados em networkBrokers.
+Não há feed de imóveis publicados.
+Não há salvar imóvel (tabela saved_properties vazia, sem UI).
+Não há comentários (tabela property_comments vazia, sem UI).
+Não há solicitação de parceria (tabela partnerships vazia, sem UI).
+Não há chat (tabela messages vazia, sem UI).
+Veredito: rede social = 0% funcional. Apenas avatares e placeholders.
+
+Resumo de uma linha
+NEXIV hoje = autenticação real + 1 Kanban funcional (Negócios) + 8 telas decorativas + IA fake + rede social inexistente. A infraestrutura (schema, RLS, auth, Realtime) está pronta. Falta plugar 11 tabelas em 7 telas e ligar a IA ao gateway.
+

@@ -18,3 +18,8 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./deals";
+export * from "./clients";
+export * from "./owners";
+export * from "./properties";
+export * from "./swaps";
+export * from "./opportunities";

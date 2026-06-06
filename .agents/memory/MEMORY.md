@@ -1,0 +1,1 @@
+- [Wouter link hooks](wouter-links.md) — wouter has no `useLink`; use `<Link to="...">` component directly

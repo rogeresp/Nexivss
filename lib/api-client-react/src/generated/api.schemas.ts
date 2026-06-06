@@ -50,3 +50,185 @@ export interface DealPatch {
   position?: number;
 }
 
+export interface Client {
+  id: string;
+  userId: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  state: string;
+  interest: string;
+  budget: string;
+  status: string;
+  temperature: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ClientInput {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  state: string;
+  interest: string;
+  budget: string;
+  status: string;
+  temperature: string;
+  notes?: string;
+}
+
+export interface ClientPatch {
+  name?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+  state?: string;
+  interest?: string;
+  budget?: string;
+  status?: string;
+  temperature?: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface Owner {
+  id: string;
+  userId: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  state: string;
+  propertyCount: number;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface OwnerInput {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  state: string;
+  notes?: string;
+}
+
+export interface OwnerPatch {
+  name?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+  state?: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface Property {
+  id: string;
+  userId: string;
+  title: string;
+  category: string;
+  price: number;
+  city: string;
+  state: string;
+  /** @nullable */
+  bedrooms?: number | null;
+  area: number;
+  /** @nullable */
+  ownerId?: string | null;
+  status: string;
+  visibility: string;
+  /** @nullable */
+  image?: string | null;
+  highlights?: string[];
+  createdAt: string;
+}
+
+export interface PropertyInput {
+  title: string;
+  category: string;
+  price: number;
+  city: string;
+  state: string;
+  bedrooms?: number;
+  area: number;
+  ownerId?: string;
+  status: string;
+  visibility: string;
+  image?: string;
+  highlights?: string[];
+}
+
+export interface PropertyPatch {
+  title?: string;
+  category?: string;
+  price?: number;
+  city?: string;
+  state?: string;
+  /** @nullable */
+  bedrooms?: number | null;
+  area?: number;
+  /** @nullable */
+  ownerId?: string | null;
+  status?: string;
+  visibility?: string;
+  /** @nullable */
+  image?: string | null;
+  highlights?: string[];
+}
+
+export interface Swap {
+  id: string;
+  userId: string;
+  type: string;
+  title: string;
+  value: number;
+  city: string;
+  accepts: string;
+  description: string;
+  createdAt: string;
+}
+
+export interface SwapInput {
+  type: string;
+  title: string;
+  value: number;
+  city: string;
+  accepts: string;
+  description: string;
+}
+
+export interface SwapPatch {
+  type?: string;
+  title?: string;
+  value?: number;
+  city?: string;
+  accepts?: string;
+  description?: string;
+}
+
+export interface Opportunity {
+  id: string;
+  userId: string;
+  title: string;
+  type: string;
+  score: number;
+  potential: number;
+  parties: string[];
+  summary: string;
+  createdAt: string;
+}
+
+export interface OpportunityInput {
+  title: string;
+  type: string;
+  score: number;
+  potential: number;
+  parties: string[];
+  summary: string;
+}
+

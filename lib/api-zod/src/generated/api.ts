@@ -94,3 +94,351 @@ export const DeleteDealParams = zod.object({
 })
 
 
+/**
+ * @summary List all clients for the authenticated user
+ */
+export const GetClientsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "interest": zod.string(),
+  "budget": zod.string(),
+  "status": zod.string(),
+  "temperature": zod.string(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetClientsResponse = zod.array(GetClientsResponseItem)
+
+
+/**
+ * @summary Create a new client
+ */
+export const CreateClientBody = zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "interest": zod.string(),
+  "budget": zod.string(),
+  "status": zod.string(),
+  "temperature": zod.string(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a client
+ */
+export const UpdateClientParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateClientBody = zod.object({
+  "name": zod.string().optional(),
+  "phone": zod.string().optional(),
+  "email": zod.string().optional(),
+  "city": zod.string().optional(),
+  "state": zod.string().optional(),
+  "interest": zod.string().optional(),
+  "budget": zod.string().optional(),
+  "status": zod.string().optional(),
+  "temperature": zod.string().optional(),
+  "notes": zod.string().nullish()
+})
+
+export const UpdateClientResponse = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "interest": zod.string(),
+  "budget": zod.string(),
+  "status": zod.string(),
+  "temperature": zod.string(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a client
+ */
+export const DeleteClientParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+/**
+ * @summary List all owners for the authenticated user
+ */
+export const GetOwnersResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "propertyCount": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetOwnersResponse = zod.array(GetOwnersResponseItem)
+
+
+/**
+ * @summary Create a new owner
+ */
+export const CreateOwnerBody = zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary Update an owner
+ */
+export const UpdateOwnerParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateOwnerBody = zod.object({
+  "name": zod.string().optional(),
+  "phone": zod.string().optional(),
+  "email": zod.string().optional(),
+  "city": zod.string().optional(),
+  "state": zod.string().optional(),
+  "notes": zod.string().nullish()
+})
+
+export const UpdateOwnerResponse = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "propertyCount": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an owner
+ */
+export const DeleteOwnerParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+/**
+ * @summary List all properties for the authenticated user
+ */
+export const GetPropertiesResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "price": zod.number(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "bedrooms": zod.number().nullish(),
+  "area": zod.number(),
+  "ownerId": zod.string().nullish(),
+  "status": zod.string(),
+  "visibility": zod.string(),
+  "image": zod.string().nullish(),
+  "highlights": zod.array(zod.string()).optional(),
+  "createdAt": zod.string()
+})
+export const GetPropertiesResponse = zod.array(GetPropertiesResponseItem)
+
+
+/**
+ * @summary Create a new property
+ */
+export const CreatePropertyBody = zod.object({
+  "title": zod.string(),
+  "category": zod.string(),
+  "price": zod.number(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "bedrooms": zod.number().optional(),
+  "area": zod.number(),
+  "ownerId": zod.string().optional(),
+  "status": zod.string(),
+  "visibility": zod.string(),
+  "image": zod.string().optional(),
+  "highlights": zod.array(zod.string()).optional()
+})
+
+
+/**
+ * @summary Update a property
+ */
+export const UpdatePropertyParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdatePropertyBody = zod.object({
+  "title": zod.string().optional(),
+  "category": zod.string().optional(),
+  "price": zod.number().optional(),
+  "city": zod.string().optional(),
+  "state": zod.string().optional(),
+  "bedrooms": zod.number().nullish(),
+  "area": zod.number().optional(),
+  "ownerId": zod.string().nullish(),
+  "status": zod.string().optional(),
+  "visibility": zod.string().optional(),
+  "image": zod.string().nullish(),
+  "highlights": zod.array(zod.string()).optional()
+})
+
+export const UpdatePropertyResponse = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "price": zod.number(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "bedrooms": zod.number().nullish(),
+  "area": zod.number(),
+  "ownerId": zod.string().nullish(),
+  "status": zod.string(),
+  "visibility": zod.string(),
+  "image": zod.string().nullish(),
+  "highlights": zod.array(zod.string()).optional(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a property
+ */
+export const DeletePropertyParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+/**
+ * @summary List all swap assets for the authenticated user
+ */
+export const GetSwapsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "value": zod.number(),
+  "city": zod.string(),
+  "accepts": zod.string(),
+  "description": zod.string(),
+  "createdAt": zod.string()
+})
+export const GetSwapsResponse = zod.array(GetSwapsResponseItem)
+
+
+/**
+ * @summary Create a new swap asset
+ */
+export const CreateSwapBody = zod.object({
+  "type": zod.string(),
+  "title": zod.string(),
+  "value": zod.number(),
+  "city": zod.string(),
+  "accepts": zod.string(),
+  "description": zod.string()
+})
+
+
+/**
+ * @summary Update a swap asset
+ */
+export const UpdateSwapParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateSwapBody = zod.object({
+  "type": zod.string().optional(),
+  "title": zod.string().optional(),
+  "value": zod.number().optional(),
+  "city": zod.string().optional(),
+  "accepts": zod.string().optional(),
+  "description": zod.string().optional()
+})
+
+export const UpdateSwapResponse = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "value": zod.number(),
+  "city": zod.string(),
+  "accepts": zod.string(),
+  "description": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a swap asset
+ */
+export const DeleteSwapParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+/**
+ * @summary List all opportunities for the authenticated user
+ */
+export const GetOpportunitiesResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "title": zod.string(),
+  "type": zod.string(),
+  "score": zod.number(),
+  "potential": zod.number(),
+  "parties": zod.array(zod.string()),
+  "summary": zod.string(),
+  "createdAt": zod.string()
+})
+export const GetOpportunitiesResponse = zod.array(GetOpportunitiesResponseItem)
+
+
+/**
+ * @summary Create a new opportunity
+ */
+export const CreateOpportunityBody = zod.object({
+  "title": zod.string(),
+  "type": zod.string(),
+  "score": zod.number(),
+  "potential": zod.number(),
+  "parties": zod.array(zod.string()),
+  "summary": zod.string()
+})
+
+
+/**
+ * @summary Delete an opportunity
+ */
+export const DeleteOpportunityParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
